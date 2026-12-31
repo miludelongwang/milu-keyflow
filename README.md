@@ -4,15 +4,15 @@
 
 ## 安装版（分享用安装包）
 
-- 安装包位于 `release/迷路的keyflow-Setup-1.1.0.exe`，也可以使用同步到桌面 `脚本/迷路的keyflow发布/` 的副本。
+- 安装包位于 `release/迷路的keyflow-Setup-1.1.1.exe`，也可以使用同步到桌面 `脚本/迷路的keyflow发布/` 的副本。
 - 双击安装包按提示安装，默认装到当前用户的 `%LOCALAPPDATA%\Programs\MiluDeKeyFlow`，并在桌面和开始菜单创建「迷路的keyflow」快捷方式。安装本身不需要管理员权限；启动应用时仍会按需申请管理员权限（UAC）。
 - **分享与升级**：直接把安装包发给别人即可，对方不需要安装 Python。发布新版本后，让使用者运行新的安装包，它会原地覆盖升级程序并保留 `data` 文件夹中的项目、素材和设置，不需要先卸载。
 - **程序内一键更新（可选）**：在 `设置 → 软件更新` 中填写更新源（`latest.json` 的 HTTPS 地址或本地/共享文件夹路径），之后点击主界面顶部的下载箭头按钮即可检查、下载、校验并安装新版本。更新清单格式如下：
 
   ```json
   {
-    "version": "1.1.0",
-    "url": "迷路的keyflow-Setup-1.1.0.exe",
+    "version": "1.1.1",
+    "url": "迷路的keyflow-Setup-1.1.1.exe",
     "sha256": "安装包的 SHA-256",
     "notes": "更新说明"
   }
@@ -26,7 +26,7 @@
 
 仓库已建立并公开：**https://github.com/miludelongwang/milu-keyflow**
 
-`main` 分支和 `v1.1.0` 标签已经推送，本目录的 `origin` 已指向该仓库。
+`main` 分支、`v1.1.0` 和 `v1.1.1` 标签已经推送，本目录的 `origin` 已指向该仓库。安装和更新请使用最新的 `v1.1.1` Release。
 
 - 默认更新源：https://github.com/miludelongwang/milu-keyflow/releases/latest/download/latest.json
 - 仓库是 **public**，程序内一键更新可以直接访问 GitHub Releases 的公开文件；私有仓库的 Release 资源需要登录，应用无法自动读取。

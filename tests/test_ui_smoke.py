@@ -762,7 +762,7 @@ def test_brand_name_and_app_icon(qapp, tmp_path, monkeypatch):
     from keyflow.ui import icons
 
     assert APP_NAME == "迷路的keyflow"
-    assert APP_VERSION == "1.1.0"
+    assert APP_VERSION == "1.1.1"
     for status in ("idle", "running", "paused", "recording"):
         pm = icons.app_pixmap(status, 32)
         assert not pm.isNull()
