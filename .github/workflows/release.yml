@@ -4,6 +4,11 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag (for example v1.1.0)"
+        required: true
 
 permissions:
   contents: write
@@ -17,6 +22,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -27,12 +34,14 @@ jobs:
           .\.venv\Scripts\python.exe -m pip install --upgrade pip
           .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
       - name: Check tag matches APP_VERSION
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
         shell: pwsh
         run: |
           $version = (& .\.venv\Scripts\python.exe -c "from keyflow.model import APP_VERSION; print(APP_VERSION)").Trim()
           $expected = "v$version"
-          if ($expected -ne "${{ github.ref_name }}") {
-            throw "Tag ${{ github.ref_name }} does not match APP_VERSION $version (expected $expected). Bump APP_VERSION before tagging."
+          if ($expected -ne "$env:RELEASE_TAG") {
+            throw "Tag $env:RELEASE_TAG does not match APP_VERSION $version (expected $expected). Bump APP_VERSION before tagging."
           }
       - name: Run tests
         env:
@@ -45,12 +54,14 @@ jobs:
           KEYFLOW_RUNTIME_SITE_PACKAGES: ${{ github.workspace }}\.venv\Lib\site-packages
           PYTHONIOENCODING: utf-8
           PYTHONUTF8: "1"
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
         shell: pwsh
         run: |
-          .\.venv\Scripts\python.exe packaging\build_release.py --update-source "https://github.com/${{ github.repository }}/releases/latest/download/latest.json" --notes "迷路的keyflow ${{ github.ref_name }}"
+          .\.venv\Scripts\python.exe packaging\build_release.py --update-source "https://github.com/${{ github.repository }}/releases/latest/download/latest.json" --notes "迷路的keyflow $env:RELEASE_TAG"
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
           files: release/*
           generate_release_notes: true
           fail_on_unmatched_files: true
