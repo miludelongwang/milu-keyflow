@@ -24,20 +24,30 @@
 
 ## GitHub 项目管理与自动发布
 
-本目录已经初始化为 Git 仓库，并创建了 `v1.1.0` 标签。把项目托管到 GitHub 的操作由你完成：
+仓库已建立并公开：**https://github.com/miludelongwang/milu-keyflow**
 
-```bat
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
-git branch -M main
-git push -u origin main
-git push origin v1.1.0
-```
+`main` 分支和 `v1.1.0` 标签已经推送，本目录的 `origin` 已指向该仓库。
 
-- 仓库需要是 **public**：程序内一键更新会直接访问 GitHub Releases 的公开文件，私有仓库的 Release 资源需要登录，应用无法自动读取。
+- 默认更新源：https://github.com/miludelongwang/milu-keyflow/releases/latest/download/latest.json
+- 仓库是 **public**，程序内一键更新可以直接访问 GitHub Releases 的公开文件；私有仓库的 Release 资源需要登录，应用无法自动读取。
+- 日常提交和发版照常使用 Git：
+
+  ```bat
+  git add .
+  git commit -m "说明本次修改"
+  git push origin main
+  ```
+
+  发版时修改 `keyflow/model.py` 的 `APP_VERSION`，提交后创建并推送同版本标签（例如 `v1.1.1`）：
+
+  ```bat
+  git tag v1.1.1
+  git push origin v1.1.1
+  ```
+
 - `.github/workflows/ci.yml` 会在推送到 `main` 或提交 PR 时在 Windows runner 上运行测试。
-- `.github/workflows/release.yml` 由 `v*` 标签触发：先校验标签与 `keyflow/model.py` 的 `APP_VERSION` 一致，运行测试，构建安装包、`latest.json`、校验和、README 和图标，然后把这几个文件发布到该标签对应的 GitHub Release。
+- `.github/workflows/release.yml` 由 `v*` 标签触发（也支持在 Actions 页面手动指定已有标签运行）：先校验标签与 `APP_VERSION` 一致，运行测试，构建安装包、`latest.json`、校验和、README 和图标，然后发布到该标签对应的 GitHub Release。标签不匹配时工作流会失败，避免发错版本。
 - GitHub Actions 构建时会自动把更新源写成 `https://github.com/<owner>/<repo>/releases/latest/download/latest.json` 并打进安装包。因此从 GitHub Release 下载安装的程序，首次使用时就会默认从 GitHub 检查更新，点顶部下载箭头即可一键更新；本地自己构建但没有指定 `--update-source` 时，更新源为空，可在设置里手动填写。
-- 发布新版本：修改 `keyflow/model.py` 的 `APP_VERSION` → 提交 → 创建并推送同版本标签（例如 `v1.1.1`）。标签不匹配时发布工作流会失败，避免发错版本。
 - 本仓库不提交 `data/`、`.venv/`、`build/`、`release/` 和生成的 `keyflow/build_defaults.py`，它们都在 `.gitignore` 中。
 
 ## 启动源码版
