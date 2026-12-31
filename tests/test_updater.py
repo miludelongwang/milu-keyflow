@@ -116,6 +116,12 @@ def test_launch_installer_arguments(tmp_path, monkeypatch):
 
 def test_default_update_source_helper(monkeypatch):
     assert isinstance(updater.default_update_source(), str)
+    assert updater.GITHUB_UPDATE_SOURCE == (
+        "https://github.com/miludelongwang/milu-keyflow/releases/latest/download/latest.json")
+    # Without a build-time value the source code still defaults to the
+    # maintainer's GitHub Releases, so users never have to fill it in.
+    monkeypatch.setattr(updater, "_DEFAULT_UPDATE_SOURCE", "")
+    assert updater.default_update_source() == updater.GITHUB_UPDATE_SOURCE
     monkeypatch.setattr(
         updater, "_DEFAULT_UPDATE_SOURCE",
         "https://github.com/example/milu-keyflow/releases/latest/download/latest.json",

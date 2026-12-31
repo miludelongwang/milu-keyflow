@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 from ..model import APP_NAME, APP_VERSION
 from ..updater import (
     UpdateCheck, UpdateError, UpdateManifest, check_for_update,
-    download_installer,
+    default_update_source, download_installer,
 )
 from .theme import make_button
 
@@ -70,6 +70,7 @@ class UpdateDialog(QDialog):
         self._manifest: UpdateManifest | None = None
         self._pending_accept = False
         self.installer_path: str | None = None
+        self._builtin_source = bool(source.strip()) and source.strip() == default_update_source()
 
         root = QVBoxLayout(self)
         root.setContentsMargins(24, 22, 24, 20)
@@ -82,19 +83,31 @@ class UpdateDialog(QDialog):
         current.setWordWrap(True)
         root.addWidget(current)
 
-        source_label = QLabel("更新源")
-        source_label.setProperty("role", "small")
-        root.addWidget(source_label)
+        self.source_label = QLabel("更新源")
+        self.source_label.setProperty("role", "small")
+        root.addWidget(self.source_label)
         self.source_edit = QLineEdit(source)
         self.source_edit.setPlaceholderText(
             "https://example.com/keyflow/latest.json 或 D:\\分享\\keyflow\\latest.json")
         root.addWidget(self.source_edit)
-        source_hint = QLabel(
+        self.source_hint = QLabel(
             "填写 latest.json 的 HTTPS 地址，或本地/共享文件夹路径；"
             "留空则不检查更新。远程只接受 HTTPS，安装包必须通过 SHA-256 校验。")
-        source_hint.setProperty("role", "tiny")
-        source_hint.setWordWrap(True)
-        root.addWidget(source_hint)
+        self.source_hint.setProperty("role", "tiny")
+        self.source_hint.setWordWrap(True)
+        root.addWidget(self.source_hint)
+        self.source_info = QLabel("更新源：GitHub Releases（已内置，无需填写）")
+        self.source_info.setProperty("role", "small")
+        self.source_info.setWordWrap(True)
+        self.source_info.setToolTip(default_update_source())
+        root.addWidget(self.source_info)
+        if self._builtin_source:
+            self.source_label.hide()
+            self.source_edit.hide()
+            self.source_hint.hide()
+            self.source_info.show()
+        else:
+            self.source_info.hide()
 
         self.status_label = QLabel("填写更新源后点击“检查更新”。" if not source.strip()
                                    else "点击“检查更新”。")

@@ -12,7 +12,7 @@ from . import keymap
 
 SCHEMA_VERSION = 2
 APP_NAME = "迷路的keyflow"
-APP_VERSION = "1.1.3"
+APP_VERSION = "1.1.4"
 
 STEP_TYPES = [
     "click", "move", "drag", "scroll", "mouse_down", "mouse_up",

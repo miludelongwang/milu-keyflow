@@ -87,16 +87,18 @@ class SettingsDialog(QDialog):
 
         root.addWidget(divider())
         root.addWidget(section_label("软件更新"))
-        update_label = QLabel("更新源")
+        update_label = QLabel("更新源（已内置 GitHub，通常无需修改）")
         update_label.setProperty("role", "small")
         root.addWidget(update_label)
         initial_source = self._settings.update_source or default_update_source()
         self.update_edit = QLineEdit(initial_source)
+        self.update_edit.setCursorPosition(0)
+        self.update_edit.setToolTip(initial_source)
         self.update_edit.setPlaceholderText("https://example.com/keyflow/latest.json 或 D:\\分享\\keyflow\\latest.json")
         root.addWidget(self.update_edit)
         update_hint = QLabel(
-            "填写 latest.json 的 HTTPS 地址，或本地/共享文件夹路径；留空则使用默认的 GitHub Release 更新源（如果有）。"
-            "安装版也可以直接运行新版本安装包原地升级。")
+            "已内置 GitHub Releases 更新源，其他用户不需要填写；留空也会自动使用它。"
+            "只有想改用其他更新源时才需要修改。安装版也可以直接运行新版本安装包原地升级。")
         update_hint.setProperty("role", "tiny")
         update_hint.setWordWrap(True)
         root.addWidget(update_hint)

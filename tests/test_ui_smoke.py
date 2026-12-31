@@ -23,6 +23,7 @@ from keyflow.ui.editor import AddStepDialog
 from keyflow.ui.main_window import MainWindow
 from keyflow.ui.settings_dialog import SettingsDialog
 from keyflow.ui.update_dialog import UpdateDialog
+from keyflow.updater import default_update_source
 from keyflow.ui.theme import apply_theme
 
 
@@ -464,6 +465,7 @@ def test_add_step_and_settings_dialogs_construct(qapp, tmp_path, monkeypatch):
     dialog.deleteLater()
     settings = SettingsDialog(WorkspaceSettings(), [(("f1",), "项目甲")],
                               lambda: None, win)
+    assert settings.update_edit.text() == default_update_source()
     assert settings._validate_hotkeys("F9", "F10") is None
     assert settings._validate_hotkeys("F8", "F10") is not None
     assert settings._validate_hotkeys("F9", "F9") is not None
@@ -491,6 +493,8 @@ def test_update_dialog_checks_and_downloads_from_folder(qapp, tmp_path):
     (tmp_path / "latest.json").write_text(json.dumps(manifest), encoding="utf-8")
     saved = []
     dialog = UpdateDialog(str(tmp_path), saved.append, download_dir=tmp_path / "download")
+    assert not dialog.source_edit.isHidden()
+    assert dialog.source_info.isHidden()
     dialog._on_check()
     assert pump(qapp, lambda: dialog._manifest is not None and dialog._worker is None, 3.0)
     assert "发现新版本 9.9.9" in dialog.status_label.text()
@@ -508,6 +512,13 @@ def test_update_dialog_checks_and_downloads_from_folder(qapp, tmp_path):
     empty._on_check()
     assert "请先填写更新源" in empty.status_label.text()
     empty.deleteLater()
+    qapp.processEvents()
+
+    builtin = UpdateDialog(default_update_source(), saved.append)
+    assert builtin.source_edit.isHidden()
+    assert not builtin.source_info.isHidden()
+    assert builtin.source == default_update_source()
+    builtin.deleteLater()
     qapp.processEvents()
 
 
@@ -762,7 +773,7 @@ def test_brand_name_and_app_icon(qapp, tmp_path, monkeypatch):
     from keyflow.ui import icons
 
     assert APP_NAME == "迷路的keyflow"
-    assert APP_VERSION == "1.1.3"
+    assert APP_VERSION == "1.1.4"
     for status in ("idle", "running", "paused", "recording"):
         pm = icons.app_pixmap(status, 32)
         assert not pm.isNull()

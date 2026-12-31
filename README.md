@@ -4,15 +4,15 @@
 
 ## 安装版（分享用安装包）
 
-- 安装包位于 `release/MiluDeKeyFlow-Setup-1.1.3.exe`，也可以使用同步到桌面 `脚本/迷路的keyflow发布/` 的副本。
+- 安装包位于 `release/MiluDeKeyFlow-Setup-1.1.4.exe`，也可以使用同步到桌面 `脚本/迷路的keyflow发布/` 的副本。
 - 双击安装包按提示安装，默认装到当前用户的 `%LOCALAPPDATA%\Programs\MiluDeKeyFlow`，并在桌面和开始菜单创建「迷路的keyflow」快捷方式。安装本身不需要管理员权限；启动应用时仍会按需申请管理员权限（UAC）。
 - **分享与升级**：直接把安装包发给别人即可，对方不需要安装 Python。发布新版本后，让使用者运行新的安装包，它会原地覆盖升级程序并保留 `data` 文件夹中的项目、素材和设置，不需要先卸载。
 - **程序内一键更新（可选）**：在 `设置 → 软件更新` 中填写更新源（`latest.json` 的 HTTPS 地址或本地/共享文件夹路径），之后点击主界面顶部的下载箭头按钮即可检查、下载、校验并安装新版本。更新清单格式如下：
 
   ```json
   {
-    "version": "1.1.3",
-    "url": "MiluDeKeyFlow-Setup-1.1.3.exe",
+    "version": "1.1.4",
+    "url": "MiluDeKeyFlow-Setup-1.1.4.exe",
     "sha256": "安装包的 SHA-256",
     "notes": "更新说明"
   }
@@ -26,9 +26,10 @@
 
 仓库已建立并公开：**https://github.com/miludelongwang/milu-keyflow**
 
-`main` 分支以及 `v1.1.0`、`v1.1.1`、`v1.1.2`、`v1.1.3` 标签已经推送，本目录的 `origin` 已指向该仓库。安装和更新请使用最新的 `v1.1.3` Release。Release 文件名为 ASCII 的 `MiluDeKeyFlow-Setup-<版本>.exe`，因为 GitHub 会规整非 ASCII 附件名，使用 ASCII 才能保证 `latest.json` 里的下载地址和实际附件一致。
+`main` 分支以及 `v1.1.0`、`v1.1.1`、`v1.1.2`、`v1.1.3`、`v1.1.4` 标签已经推送，本目录的 `origin` 已指向该仓库。安装和更新请使用最新的 `v1.1.4` Release。Release 文件名为 ASCII 的 `MiluDeKeyFlow-Setup-<版本>.exe`，因为 GitHub 会规整非 ASCII 附件名，使用 ASCII 才能保证 `latest.json` 里的下载地址和实际附件一致。
 
 - 默认更新源：https://github.com/miludelongwang/milu-keyflow/releases/latest/download/latest.json
+- **其他使用者不需要填写更新源**：源码、本地构建和 GitHub Actions 构建都会默认使用上面这个 GitHub 地址（留空也自动使用）；更新窗口使用内置 GitHub 源时不会显示更新源输入框，直接点检查更新/下载即可。只有想改用别的更新源时才需要在设置里填写。
 - 仓库是 **public**，程序内一键更新可以直接访问 GitHub Releases 的公开文件；私有仓库的 Release 资源需要登录，应用无法自动读取。
 - 日常提交和发版照常使用 Git：
 
@@ -181,7 +182,7 @@ python packaging/build_release.py
 ```
 
 - 默认从桌面 `KeyFlow/.venv` 读取运行时依赖；也可以用 `--runtime-site-packages <路径>` 或环境变量 `KEYFLOW_RUNTIME_SITE_PACKAGES` 指定。
-- GitHub Actions 会自动传入 `--update-source https://github.com/<owner>/<repo>/releases/latest/download/latest.json`，把 GitHub Release 设为安装包的默认更新源；本地手动构建时也可以自行加这个参数。
+- GitHub Actions 会自动传入 `--update-source https://github.com/<owner>/<repo>/releases/latest/download/latest.json`；即使本地手动构建没有加这个参数，`keyflow/updater.py` 也会回退到 `miludelongwang/milu-keyflow` 的 GitHub Releases 更新源，所以其他用户始终不需要填写。
 - 输出在 `release/`：`迷路的keyflow-Setup-<版本>.exe`、`latest.json`、`SHA256SUMS.txt`、`README.txt` 和新图标预览。
 - 版本号只需改 `keyflow/model.py` 的 `APP_VERSION`，再重新运行构建脚本即可得到新的安装包和更新清单。新图标由 `keyflow/ui/icons.py` 绘制，`packaging/generate_icon.py` 生成 `app.ico`/`app_icon.png`。
 - 安装器/卸载器的 C# 源码在 `packaging/installer/`；安装器支持 `/S`、`/DIR=`、`/WAITPID=`、`/NORELAUNCH`、`/NOSHORTCUTS` 参数，供程序内更新和自动测试使用。
