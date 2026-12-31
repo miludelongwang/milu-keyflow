@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+tests_run*.log
+.runlog.txt
+tests_run_tmp.log
+
+# Local data, build outputs and release artifacts
+data/
+build/
+release/
+keyflow/build_defaults.py
+*.log
+
+# Test and tool temp directories
+.test_work/
+.pytest_tmp/
+.pt_*/
+pytest-cache-files-*/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,56 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade pip
+          .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+      - name: Check tag matches APP_VERSION
+        shell: pwsh
+        run: |
+          $version = (& .\.venv\Scripts\python.exe -c "from keyflow.model import APP_VERSION; print(APP_VERSION)").Trim()
+          $expected = "v$version"
+          if ($expected -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} does not match APP_VERSION $version (expected $expected). Bump APP_VERSION before tagging."
+          }
+      - name: Run tests
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m pytest tests -q
+      - name: Build installer
+        env:
+          KEYFLOW_RUNTIME_SITE_PACKAGES: ${{ github.workspace }}\.venv\Lib\site-packages
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: "1"
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe packaging\build_release.py --update-source "https://github.com/${{ github.repository }}/releases/latest/download/latest.json" --notes "迷路的keyflow ${{ github.ref_name }}"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
