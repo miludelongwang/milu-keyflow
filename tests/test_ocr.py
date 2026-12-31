@@ -69,7 +69,11 @@ def _fixture_path():
     return Path(__file__).resolve().parent / "fixtures" / "ocr_sample.png"
 
 
-@pytest.mark.skipif(not WindowsOcr.available_languages(), reason="Windows OCR language pack not installed")
+def _has_chinese_ocr() -> bool:
+    return any(str(tag).lower().startswith("zh") for tag in WindowsOcr.available_languages())
+
+
+@pytest.mark.skipif(not _has_chinese_ocr(), reason="Chinese Windows OCR language pack not installed")
 def test_real_windows_ocr_and_region_mapping():
     image = load_image_unicode(_fixture_path())
     assert image is not None
@@ -99,7 +103,7 @@ def test_real_windows_ocr_and_region_mapping():
     assert result2.scale == 2.0
 
 
-@pytest.mark.skipif(not WindowsOcr.available_languages(), reason="Windows OCR language pack not installed")
+@pytest.mark.skipif(not _has_chinese_ocr(), reason="Chinese Windows OCR language pack not installed")
 def test_ocr_outside_region_returns_nothing():
     image = load_image_unicode(_fixture_path())
     assert image is not None
