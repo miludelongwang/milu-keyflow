@@ -271,7 +271,10 @@ def main() -> int:
     installer = compile_installer(csc, stage, app_zip)
 
     RELEASE.mkdir(exist_ok=True)
-    setup_name = f"{name}-Setup-{version}.exe"
+    # GitHub normalizes non-ASCII release asset names (for example it drops
+    # Chinese characters), so keep the installer filename ASCII to ensure the
+    # url in latest.json and the uploaded Release asset always match.
+    setup_name = f"MiluDeKeyFlow-Setup-{version}.exe"
     setup_path = RELEASE / setup_name
     shutil.copy2(installer, setup_path)
     digest = sha256_file(setup_path)

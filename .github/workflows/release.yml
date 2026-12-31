@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag (for example v1.1.2)"
+        description: "Existing release tag (for example v1.1.3)"
         required: true
 
 permissions:
@@ -58,6 +58,18 @@ jobs:
         shell: pwsh
         run: |
           .\.venv\Scripts\python.exe packaging\build_release.py --update-source "https://github.com/${{ github.repository }}/releases/latest/download/latest.json" --notes "迷路的keyflow $env:RELEASE_TAG"
+      - name: Verify manifest points to an existing installer
+        shell: pwsh
+        run: |
+          $manifest = Get-Content release/latest.json -Raw | ConvertFrom-Json
+          $installer = Join-Path "release" $manifest.url
+          if (-not (Test-Path -LiteralPath $installer)) {
+            throw "latest.json url '$($manifest.url)' does not exist in release/"
+          }
+          $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $installer).Hash.ToLower()
+          if ($actual -ne $manifest.sha256.ToLower()) {
+            throw "latest.json sha256 does not match $($manifest.url)"
+          }
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
